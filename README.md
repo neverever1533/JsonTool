@@ -1,6 +1,6 @@
 # JsonTool
 
-Json for java.读写json文件，以及增删改查操作。
+Json for java.读写json文件，以及增删改查操作（替代JsonUtils）。
 
 
 ## 项目地址：
