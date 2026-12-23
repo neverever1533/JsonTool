@@ -62,61 +62,6 @@ public class Json {
         return getMap().containsValue(value);
     }
 
-    private Object get(String key, Object value, boolean isJson) {
-        return get(this, key, value, isJson);
-    }
-
-    private Object get(Json json, String key, Object value, boolean isJson) {
-        if (null != json) {
-            Set<Entry<Object, Object>> entrySet = json.getMap().entrySet();
-            for (Iterator<Entry<Object, Object>> iterator = entrySet.iterator(); iterator.hasNext(); ) {
-                Entry<Object, Object> entry = iterator.next();
-                Object object = entry.getKey();
-                String k;
-                if (null != object) {
-                    k = object.toString();
-                } else {
-                    k = null;
-                }
-                Object v = entry.getValue();
-//                System.out.println("j82:" + k + "/" + v);
-                if (Objects.equals(key, k)) {
-                    if (isJson) {
-                        return json;
-                    } else {
-//                        System.out.println("j87:" + v);
-                        return v;
-                    }
-                } else {
-                    if (v instanceof Json) {
-                        Json j = (Json) v;
-//                        System.out.println("j93:" + j);
-                        return get(j, key, value, isJson);
-                    } else if (v instanceof JsonArray) {
-                        JsonArray jsonArray = (JsonArray) v;
-                        if (jsonArray.getList().contains(value)) {
-                            if (isJson) {
-                                return json;
-                            } else {
-                                return jsonArray;
-                            }
-                        }
-                    } else {
-                        if (Objects.equals(value, v)) {
-                            if (isJson) {
-                                return json;
-                            } else {
-//                                System.out.println("j109:" + v);
-                                return v;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return null;
-    }
-
     public void setMap(LinkedHashMap<Object, Object> map) {
         this.map = map;
     }
@@ -129,49 +74,33 @@ public class Json {
     }
 
     public String getKey(Object value) {
-        Object object = get(null, value, false);
-        if (object instanceof String) {
-            return object.toString();
+        LinkedHashMap<Object, Object> map = getMap();
+        if (map.containsValue(value)) {
+            Set<Map.Entry<Object, Object>> entrySet = map.entrySet();
+            for (Iterator<Map.Entry<Object, Object>> iterator = entrySet.iterator(); iterator.hasNext(); ) {
+                Map.Entry<Object, Object> entry = iterator.next();
+                Object object = entry.getKey();
+                String k;
+                if (null != object) {
+                    k = object.toString();
+                } else {
+                    k = null;
+                }
+                Object v = entry.getValue();
+                if (Objects.equals(value, v)) {
+                    return k;
+                }
+            }
         }
         return null;
     }
 
     public Object getValue(String key) {
-        return get(key, null, false);
-    }
-
-    public Json getJsonFromValue(Object value) {
-        return toJson(get(null, value, true));
-    }
-
-    public Json getJson(String key) {
-        return toJson(get(key, null, true));
-    }
-
-    public JsonArray getJsonArrayFromValue(Object value) {
-        return toJsonArray(get(null, value, false));
-    }
-
-    public JsonArray getJsonArray(String key) {
-        return toJsonArray(get(key, null, false));
+        return getMap().get(key);
     }
 
     public int getSize() {
         return getMap().size();
-    }
-
-    public Json toJson(Object object) {
-        if (object instanceof Json) {
-            return (Json) object;
-        }
-        return null;
-    }
-
-    public JsonArray toJsonArray(Object object) {
-        if (object instanceof JsonArray) {
-            return (JsonArray) object;
-        }
-        return null;
     }
 
     @Override
