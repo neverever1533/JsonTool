@@ -79,15 +79,18 @@ public class Json {
                     k = null;
                 }
                 Object v = entry.getValue();
+//                System.out.println("j82:" + k + "/" + v);
                 if (Objects.equals(key, k)) {
                     if (isJson) {
                         return json;
                     } else {
+//                        System.out.println("j87:" + v);
                         return v;
                     }
                 } else {
                     if (v instanceof Json) {
                         Json j = (Json) v;
+//                        System.out.println("j93:" + j);
                         return get(j, key, value, isJson);
                     } else if (v instanceof JsonArray) {
                         JsonArray jsonArray = (JsonArray) v;
@@ -96,6 +99,15 @@ public class Json {
                                 return json;
                             } else {
                                 return jsonArray;
+                            }
+                        }
+                    } else {
+                        if (Objects.equals(value, v)) {
+                            if (isJson) {
+                                return json;
+                            } else {
+//                                System.out.println("j109:" + v);
+                                return v;
                             }
                         }
                     }
@@ -117,61 +129,49 @@ public class Json {
     }
 
     public String getKey(Object value) {
-        if (null != value) {
-            return get(null, value, false).toString();
+        Object object = get(null, value, false);
+        if (object instanceof String) {
+            return object.toString();
         }
         return null;
     }
 
     public Object getValue(String key) {
-        if (null != key) {
-            return get(key, null, false);
-        }
-        return null;
+        return get(key, null, false);
     }
 
-    public Json getJson(Object value) {
-        if (null != value) {
-            Object object = get(null, value, true);
-            if (object instanceof Json) {
-                return (Json) object;
-            }
-        }
-        return null;
+    public Json getJsonFromValue(Object value) {
+        return toJson(get(null, value, true));
     }
 
     public Json getJson(String key) {
-        if (null != key) {
-            Object object = get(key, null, true);
-            if (object instanceof Json) {
-                return (Json) object;
-            }
-        }
-        return null;
+        return toJson(get(key, null, true));
     }
 
-    public JsonArray getJsonArray(Object value) {
-        if (null != value) {
-            Object object = get(null, value, true);
-            if (object instanceof JsonArray) {
-                return (JsonArray) object;
-            }
-        }
-        return null;
+    public JsonArray getJsonArrayFromValue(Object value) {
+        return toJsonArray(get(null, value, false));
     }
 
     public JsonArray getJsonArray(String key) {
-        if (null != key) {
-            Object object = get(key, null, true);
-            if (object instanceof JsonArray) {
-                return (JsonArray) object;
-            }
-        }
-        return null;
+        return toJsonArray(get(key, null, false));
     }
 
     public int getSize() {
         return getMap().size();
+    }
+
+    public Json toJson(Object object) {
+        if (object instanceof Json) {
+            return (Json) object;
+        }
+        return null;
+    }
+
+    public JsonArray toJsonArray(Object object) {
+        if (object instanceof JsonArray) {
+            return (JsonArray) object;
+        }
+        return null;
     }
 
     @Override
