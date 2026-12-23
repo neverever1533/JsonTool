@@ -9,7 +9,8 @@ Json for java.读写json文件，以及增删改查操作（替代JsonUtils）�
 
 ## 特性：
 - 支持Json文件的读写；
-- 支持json obj和json array的增删改查操作；
+- 支持Json对象和Json数组的增删改查操作；
+- 存储键值对时保持有序。
 
 
 ## tips：
@@ -38,6 +39,41 @@ public boolean checkJson(String string){}
 public String format(String string){}
 ```
 
+* 5. 从Json中查找数据：
+
+1. 获取键和值：
+
+```java
+public ArrayList<Object> getKey(Json json, Object value){}
+```
+
+```java
+public ArrayList<Object> getValue(Json json, String key){}
+```
+
+2. 获取所在Json：
+
+```java
+public ArrayList<Object> getJson(Json json, String key){}
+```
+
+```java
+public ArrayList<Object> getJsonFromValue(Json json, Object value){}
+```
+
+3. 获取所在Json数组：
+
+```java
+public ArrayList<Object> getJsonArray(Json json, String key){}
+```
+
+```java
+public ArrayList<Object> getJsonArrayFromValue(Json json, Object value){}
+```
+
+查找时，不存在则返回null。
+若存在或结果为多个，则返回包含结果的list集合。
+
 
 ## 使用：
 
@@ -47,6 +83,11 @@ File jsonFile = new File(jsonPath);
 JsonTool jsonTool = new JsonTool();
 String jsonString = jsonTool.readString(jsonFile);
 Json json = jsonTool.parseJson(jsonString);
+String key = "name";
+ArrayList<Object> valueList = jsonTool.getValue(key);
+System.out.println(valueList);
+ArrayList<Object> jsonList = jsonTool.getJson(key);
+System.out.println(jsonList);
 System.out.println(json.size());
 System.out.println(json.toString);
 ```
