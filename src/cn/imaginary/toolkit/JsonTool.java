@@ -334,7 +334,6 @@ public class JsonTool {
                 if (!value.isEmpty()) {
 //                    System.out.println("item:" + value);
                     i = string.indexOf(value) + value.length();
-//                    i += value.length();
                 }
             }
             return jsonArray;
@@ -371,5 +370,83 @@ public class JsonTool {
             object = Json.Null_Json;
         }
         return object;
+    }
+
+    private ArrayList<Object> get(Json json, String key, Object value, boolean isJson) {
+        if (null != json) {
+            ArrayList<Object> arrayList = new ArrayList<>();
+            Set<Map.Entry<Object, Object>> entrySet = json.getMap().entrySet();
+            for (Iterator<Map.Entry<Object, Object>> iterator = entrySet.iterator(); iterator.hasNext(); ) {
+                Map.Entry<Object, Object> entry = iterator.next();
+                Object object = entry.getKey();
+                String k;
+                if (null != object) {
+                    k = object.toString();
+                } else {
+                    k = null;
+                }
+                Object v = entry.getValue();
+//                System.out.println("j82:" + k + "/" + v);
+                if (Objects.equals(key, k)) {
+                    if (isJson) {
+                        arrayList.add(json);
+                    } else {
+//                        System.out.println("j87:" + v);
+                        arrayList.add(v);
+                    }
+                } else {
+                    if (v instanceof Json) {
+                        Json j = (Json) v;
+//                        System.out.println("j93:" + j);
+                        ArrayList<Object> alist = get(j, key, value, isJson);
+                        arrayList.addAll(alist);
+                    } else if (v instanceof JsonArray) {
+                        JsonArray jsonArray = (JsonArray) v;
+                        if (jsonArray.getList().contains(value)) {
+                            if (isJson) {
+                                arrayList.add(json);
+                            } else {
+                                arrayList.add(jsonArray);
+                            }
+                        }
+                    } else {
+                        if (Objects.equals(value, v)) {
+                            if (isJson) {
+                                arrayList.add(json);
+                            } else {
+//                                System.out.println("j109:" + v);
+                                arrayList.add(v);
+                            }
+                        }
+                    }
+                }
+            }
+            return arrayList;
+        }
+        return null;
+    }
+
+    public ArrayList<Object> getKey(Json json, Object value) {
+        return get(json, null, value, false);
+    }
+
+    public ArrayList<Object> getValue(Json json, String key) {
+        return get(json, key, null, false);
+    }
+
+    public ArrayList<Object> getJsonFromValue(Json json, Object value) {
+        return get(json, null, value, true);
+    }
+
+    public ArrayList<Object> getJson(Json json, String key) {
+        return get(json, key, null, true);
+    }
+
+    public ArrayList<Object> getJsonArrayFromValue(Json json, Object value) {
+        return get(json, null, value, false);
+    }
+
+    public ArrayList<Object> getJsonArray(Json json, String key) {
+        return get(json, key, null, false);
     }
 }
