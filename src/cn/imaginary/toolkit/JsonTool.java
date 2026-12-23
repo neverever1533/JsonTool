@@ -3,6 +3,8 @@ package cn.imaginary.toolkit;
 import cn.imaginary.toolkit.object.Json;
 import cn.imaginary.toolkit.object.json.JsonArray;
 
+import javaev.io.StreamTool;
+
 import java.io.*;
 import java.util.*;
 
@@ -22,36 +24,14 @@ public class JsonTool {
     private String line_separator = System.lineSeparator();
     private String trim = "";
 
+    private StreamTool streamTool = new StreamTool();
+
     public String readString(File file) {
-        if (null != file) {
-            try {
-                BufferedReader reader = new BufferedReader(new FileReader(file));
-                String string;
-                StringBuilder stringBuilder = new StringBuilder();
-                while (null != (string = reader.readLine())) {
-                    stringBuilder.append(string);
-                    stringBuilder.append(line_separator);
-                }
-                reader.close();
-                return stringBuilder.toString();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        }
-        return null;
+        return streamTool.readString(file);
     }
 
     public void writeString(String string, File file) {
-        if (null != string) {
-            try {
-                BufferedWriter writer = new BufferedWriter(new FileWriter(file));
-                writer.write(string);
-                writer.flush();
-                writer.close();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        }
+        streamTool.writeString(string, file);
     }
 
     public String toString(String key) {
